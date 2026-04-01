@@ -13,6 +13,7 @@ const Applicants = () => {
   const [applications, setApplications] = useState([]);
   const [selectedApps, setSelectedApps] = useState([]);
   const [filterCompany, setFilterCompany] = useState('');
+  const [filterCgpa, setFilterCgpa] = useState('');
   const [bulkStatus, setBulkStatus] = useState('');
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
@@ -50,7 +51,11 @@ const Applicants = () => {
   };
 
   const companies = [...new Set(applications.map(a => a.internshipId?.companyName).filter(Boolean))];
-  const filteredApps = applications.filter(a => filterCompany ? a.internshipId?.companyName === filterCompany : true);
+  const filteredApps = applications.filter(a => {
+    const matchCompany = filterCompany ? a.internshipId?.companyName === filterCompany : true;
+    const matchCgpa = filterCgpa ? (a.studentId?.cgpa || 0) >= parseFloat(filterCgpa) : true;
+    return matchCompany && matchCgpa;
+  });
 
   if (loading) return (
     <div className="flex items-center justify-center h-64">
@@ -74,8 +79,8 @@ const Applicants = () => {
       {/* Filters & Actions */}
       <div className="card p-4">
         <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
-          {/* Filter */}
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          {/* Filters */}
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <Filter size={15} className="text-slate-400 shrink-0" />
             <select
               value={filterCompany}
@@ -85,6 +90,16 @@ const Applicants = () => {
               <option value="">All Companies</option>
               {companies.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
+            <input
+              type="number"
+              min="0"
+              max="10"
+              step="0.1"
+              placeholder="Min CGPA"
+              value={filterCgpa}
+              onChange={e => setFilterCgpa(e.target.value)}
+              className="input-field max-w-xs text-sm w-32"
+            />
           </div>
 
           {/* Bulk action */}
